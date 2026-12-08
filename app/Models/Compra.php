@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int|null $fornecedor_id
+ * @property int|null $nota_entrada_id
  * @property int $deposito_id
  * @property int|null $user_id
  * @property CarbonImmutable $data
@@ -32,12 +33,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Fornecedor|null $fornecedor
+ * @property-read NotaEntrada|null $notaEntrada
  * @property-read Deposito $deposito
  * @property-read User|null $user
  * @property-read Collection<int, CompraItem> $itens
  */
 #[Fillable([
-    'fornecedor_id', 'deposito_id', 'data', 'numero_nota', 'status', 'valor_frete',
+    'fornecedor_id', 'nota_entrada_id', 'deposito_id', 'data', 'numero_nota', 'status', 'valor_frete',
     'valor_desconto', 'valor_total', 'recebida_em', 'observacoes',
 ])]
 final class Compra extends Model
@@ -76,6 +78,14 @@ final class Compra extends Model
     public function fornecedor(): BelongsTo
     {
         return $this->belongsTo(Fornecedor::class);
+    }
+
+    /**
+     * @return BelongsTo<NotaEntrada, $this>
+     */
+    public function notaEntrada(): BelongsTo
+    {
+        return $this->belongsTo(NotaEntrada::class);
     }
 
     /**

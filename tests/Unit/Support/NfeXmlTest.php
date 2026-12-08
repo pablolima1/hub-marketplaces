@@ -52,3 +52,28 @@ it('identifica o tipo do documento pelo schema', function (string $schema, ?stri
 it('rejeita XML inválido ou que não é NF-e', function (string $xml) {
     NfeXml::cabecalho($xml);
 })->throws(InvalidArgumentException::class)->with(['', '<html>', '<cteProc/>']);
+
+it('lê os itens com o custo total já com frete, IPI e ST e sem o desconto', function () {
+    $itens = NfeXml::itens(NfeXmlExemplos::comItens([
+        ['codigo' => 'A1', 'descricao' => 'Camiseta', 'gtin' => '7891234567890', 'unidade' => 'CX', 'quantidade' => '2.0000',
+            'vProd' => '100.00', 'vDesc' => '10.00', 'vFrete' => '5.50', 'vIPI' => '4.50', 'vICMSST' => '3.00'],
+        ['codigo' => 'B2', 'quantidade' => '1.0000', 'vProd' => '20.00'],
+    ]));
+
+    expect($itens)->toHaveCount(2)
+        ->and($itens[0])->toBe([
+            'numero' => 1,
+            'codigo' => 'A1',
+            'descricao' => 'Camiseta',
+            'gtin' => '7891234567890',
+            'unidade' => 'CX',
+            'quantidade' => '2.0000',
+            'custo_total' => 10000 - 1000 + 550 + 450 + 300,
+        ])
+        ->and($itens[1]['gtin'])->toBeNull()
+        ->and($itens[1]['custo_total'])->toBe(2000);
+});
+
+it('não lê itens do resumo', function () {
+    NfeXml::itens(NfeXmlExemplos::resumo());
+})->throws(InvalidArgumentException::class);

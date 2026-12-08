@@ -1,5 +1,13 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { EyeOff, FileText, RefreshCw, Search, Undo2, X } from 'lucide-react';
+import {
+    ClipboardCheck,
+    EyeOff,
+    FileText,
+    RefreshCw,
+    Search,
+    Undo2,
+    X,
+} from 'lucide-react';
 import { useState } from 'react';
 import NotaEntradaController from '@/actions/App/Http/Controllers/NotaEntradaController';
 import { DataTable } from '@/components/data-table';
@@ -115,19 +123,35 @@ export default function NotasEntradaIndex({
 
         if (nota.situacao === 'resumo' || nota.situacao === 'disponivel') {
             return (
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                        router.visit(NotaEntradaController.ignorar(nota.id), {
-                            preserveScroll: true,
-                        })
-                    }
-                    aria-label={`Ignorar nota ${nota.numero}`}
-                    title="Ignorar (não é compra de mercadoria)"
-                >
-                    <EyeOff />
-                </Button>
+                <div className="flex justify-end gap-1">
+                    {nota.situacao === 'disponivel' && (
+                        <Button variant="ghost" size="icon" asChild>
+                            <Link
+                                href={NotaEntradaController.conferir(nota.id)}
+                                aria-label={`Conferir nota ${nota.numero}`}
+                                title="Conferir e receber no estoque"
+                            >
+                                <ClipboardCheck />
+                            </Link>
+                        </Button>
+                    )}
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() =>
+                            router.visit(
+                                NotaEntradaController.ignorar(nota.id),
+                                {
+                                    preserveScroll: true,
+                                },
+                            )
+                        }
+                        aria-label={`Ignorar nota ${nota.numero}`}
+                        title="Ignorar (não é compra de mercadoria)"
+                    >
+                        <EyeOff />
+                    </Button>
+                </div>
             );
         }
 
@@ -169,7 +193,7 @@ export default function NotasEntradaIndex({
         {
             key: 'acoes',
             header: '',
-            className: 'w-16 text-right',
+            className: 'w-24 text-right',
             cell: acoes,
         },
     ];

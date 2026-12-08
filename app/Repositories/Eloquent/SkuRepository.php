@@ -118,4 +118,18 @@ final class SkuRepository implements SkuRepositoryInterface
     {
         return $produto->skus()->count();
     }
+
+    public function findSimpleWithProduto(array $ids): Collection
+    {
+        return Sku::query()->whereKey($ids)->where('kit', false)->with('produto')->get()->keyBy('id');
+    }
+
+    public function findSimpleByGtins(array $gtins): Collection
+    {
+        if ($gtins === []) {
+            return new Collection;
+        }
+
+        return Sku::query()->whereIn('gtin', $gtins)->where('kit', false)->with('produto')->orderBy('id')->get();
+    }
 }

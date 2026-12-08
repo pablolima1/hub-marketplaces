@@ -97,6 +97,10 @@ comprimento_cm: string | null,
 ativo: boolean,
 componentes: App.Data.KitComponenteFormData[],
 };
+export type NotaConferenciaData = {
+nota: App.Data.NotaEntradaData,
+itens: App.Data.NotaItemConferenciaData[],
+};
 export type NotaEntradaData = {
 id: number,
 chave: string,
@@ -111,6 +115,18 @@ situacao: App.Enums.NotaEntradaSituacao,
 export type NotaEntradaFiltrosData = {
 busca: string | null,
 situacao: App.Enums.NotaEntradaSituacao | null,
+};
+export type NotaItemConferenciaData = {
+numero: number,
+codigo: string,
+descricao: string,
+gtin: string | null,
+unidade: string,
+quantidade: string,
+custo_total: number,
+sku: App.Data.SkuOpcaoData | null,
+fator: number,
+sugestao: string | null,
 };
 export type ProdutoData = {
 id: number,
@@ -142,6 +158,15 @@ descricao: string | null,
 marca: string | null,
 ativo: boolean,
 skus: App.Data.SkuFormData[],
+};
+export type RecebimentoItemFormData = {
+numero: number,
+sku_id: number | null,
+fator: number,
+ignorar: boolean,
+};
+export type RecebimentoNotaFormData = {
+itens: App.Data.RecebimentoItemFormData[],
 };
 export type SkuData = {
 id: number,

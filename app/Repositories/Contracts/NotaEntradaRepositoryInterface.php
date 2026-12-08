@@ -42,4 +42,9 @@ interface NotaEntradaRepositoryInterface
      * @return Collection<int, NotaEntrada>
      */
     public function resumosSemCiencia(int $limit): Collection;
+
+    /**
+     * Recarrega a nota com lock de escrita (usar dentro de transação).
+     */
+    public function lockForUpdate(NotaEntrada $nota): NotaEntrada;
 }

@@ -7,10 +7,14 @@ namespace App\Http\Controllers;
 use App\Data\NotaEntradaData;
 use App\Enums\NotaEntradaSituacao;
 use App\Http\Requests\ListNotasEntradaRequest;
+use App\Http\Requests\ReceberNotaEntradaRequest;
 use App\Models\NotaEntrada;
+use App\Models\User;
 use App\Services\CertificadoDigitalService;
+use App\Services\NotaEntradaConferenciaService;
 use App\Services\NotaEntradaService;
 use App\Services\NotaEntradaSincronizacaoService;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -73,5 +77,32 @@ final class NotaEntradaController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Nota restaurada.']);
 
         return back();
+    }
+
+    public function conferir(NotaEntrada $nota, NotaEntradaConferenciaService $conferencia): Response
+    {
+        Gate::authorize('update', NotaEntrada::class);
+
+        return Inertia::render('notas-entrada/conferir', [
+            'conferencia' => $conferencia->montar($nota),
+        ]);
+    }
+
+    public function receber(
+        ReceberNotaEntradaRequest $request,
+        NotaEntrada $nota,
+        NotaEntradaConferenciaService $conferencia,
+        #[CurrentUser] User $user,
+    ): RedirectResponse {
+        Gate::authorize('update', NotaEntrada::class);
+
+        $compra = $conferencia->receber($nota, $request->toData(), $user);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => "Nota {$nota->numero} recebida: {$compra->itens()->count()} SKU(s) com entrada no estoque.",
+        ]);
+
+        return to_route('notas-entrada.index');
     }
 }

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import KitController from '@/actions/App/Http/Controllers/KitController';
 import { FormField } from '@/components/form-field';
 import InputError from '@/components/input-error';
-import { SkuPicker } from '@/components/kits/sku-picker';
+import { SkuPicker } from '@/components/sku-picker';
 import { MoneyInput } from '@/components/money-input';
 import { Button } from '@/components/ui/button';
 import {

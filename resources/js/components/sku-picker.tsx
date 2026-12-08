@@ -18,7 +18,7 @@ type Props = {
 };
 
 /**
- * Busca de SKUs simples (código, GTIN ou nome do produto) para adicionar como componente de kit.
+ * Busca de SKUs simples (código, GTIN ou nome do produto): componentes de kit, itens de nota etc.
  * Os resultados aparecem logo abaixo do campo, como lista de toque (funciona bem no celular).
  */
 export function SkuPicker({ id, excluir, onSelect, ...props }: Props) {

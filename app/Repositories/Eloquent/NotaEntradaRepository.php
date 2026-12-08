@@ -56,6 +56,11 @@ final class NotaEntradaRepository implements NotaEntradaRepositoryInterface
             ->get();
     }
 
+    public function lockForUpdate(NotaEntrada $nota): NotaEntrada
+    {
+        return NotaEntrada::query()->lockForUpdate()->findOrFail($nota->id);
+    }
+
     /**
      * @param  Builder<NotaEntrada>  $query
      */

@@ -59,6 +59,53 @@ final class NfeXml
     }
 
     /**
+     * Itens do XML completo da NF-e. O custo total já inclui o que o emitente rateou no item
+     * (frete, seguro, outras despesas, IPI e ICMS-ST) e desconta o desconto: para MEI (sem crédito de
+     * imposto) é o quanto o item custou de fato.
+     *
+     * @return list<array{numero: int, codigo: string, descricao: string, gtin: string|null, unidade: string,
+     *     quantidade: string, custo_total: int}>
+     *
+     * @throws InvalidArgumentException quando o XML não é uma NF-e completa
+     */
+    public static function itens(string $xml): array
+    {
+        $dom = self::load($xml);
+        $itens = [];
+
+        if ($dom->getElementsByTagName('infNFe')->length === 0) {
+            throw new InvalidArgumentException('O XML não é uma NF-e completa.');
+        }
+
+        foreach ($dom->getElementsByTagName('det') as $det) {
+            $prod = self::elemento($det, 'prod');
+            $imposto = $det->getElementsByTagName('imposto')->item(0);
+            $valor = fn (DOMElement $contexto, string $tag): int => Money::toCents(self::texto($contexto, $tag, obrigatorio: false)) ?? 0;
+
+            $custo = $valor($prod, 'vProd') - $valor($prod, 'vDesc')
+                + $valor($prod, 'vFrete') + $valor($prod, 'vSeg') + $valor($prod, 'vOutro');
+
+            if ($imposto instanceof DOMElement) {
+                $custo += $valor($imposto, 'vIPI') + $valor($imposto, 'vICMSST') + $valor($imposto, 'vFCPST');
+            }
+
+            $gtin = self::texto($prod, 'cEAN', obrigatorio: false);
+
+            $itens[] = [
+                'numero' => (int) $det->getAttribute('nItem'),
+                'codigo' => self::texto($prod, 'cProd'),
+                'descricao' => self::texto($prod, 'xProd'),
+                'gtin' => ctype_digit($gtin) ? $gtin : null,
+                'unidade' => self::texto($prod, 'uCom'),
+                'quantidade' => self::texto($prod, 'qCom'),
+                'custo_total' => max(0, $custo),
+            ];
+        }
+
+        return $itens;
+    }
+
+    /**
      * Chave e tipo de um evento (resEvento ou procEventoNFe).
      *
      * @return array{chave: string, tipo: string}

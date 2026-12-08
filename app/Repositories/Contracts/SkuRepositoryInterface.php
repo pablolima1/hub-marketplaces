@@ -98,4 +98,20 @@ interface SkuRepositoryInterface
      * Quantidade de SKUs (simples e kits) do produto.
      */
     public function countOf(Produto $produto): int;
+
+    /**
+     * SKUs simples (sem kits) pelos ids, indexados pelo id, com `produto` carregado.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Sku>
+     */
+    public function findSimpleWithProduto(array $ids): Collection;
+
+    /**
+     * SKUs simples com estes GTINs, com `produto` carregado (o primeiro de cada GTIN vence).
+     *
+     * @param  list<string>  $gtins
+     * @return Collection<int, Sku>
+     */
+    public function findSimpleByGtins(array $gtins): Collection;
 }
