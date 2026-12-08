@@ -48,6 +48,9 @@ created_at: string,
 namespace Enums {
 export type ClienteOrdenacao = 'nome' | 'cidade' | 'created_at';
 export type ClienteStatus = 'ativo' | 'inativo';
+export type CompraStatus = 'rascunho' | 'recebida' | 'cancelada';
+export type DepositoTipo = 'proprio' | 'fulfillment';
+export type MovimentacaoEstoqueTipo = 'entrada' | 'venda' | 'cancelamento' | 'devolucao' | 'ajuste';
 export type SortDirection = 'asc' | 'desc';
 export type Uf = 'AC' | 'AL' | 'AP' | 'AM' | 'BA' | 'CE' | 'DF' | 'ES' | 'GO' | 'MA' | 'MT' | 'MS' | 'MG' | 'PA' | 'PB' | 'PR' | 'PE' | 'PI' | 'RJ' | 'RN' | 'RS' | 'RO' | 'RR' | 'SC' | 'SP' | 'SE' | 'TO';
 }
