@@ -187,26 +187,51 @@ final class EstoqueService
      */
     public function disponivel(Sku $sku, ?Deposito $deposito = null): int
     {
-        $deposito ??= $this->estoqueRepository->defaultDeposito();
-
         if (! $sku->kit) {
-            return $this->estoqueRepository->disponivelBySku([$sku->id], $deposito)[$sku->id];
+            return $this->disponivelPorSku([$sku->id], $deposito)[$sku->id];
         }
 
-        $componentes = $this->skuRepository->componentsOf($sku);
+        $sku->setRelation('componentes', $this->skuRepository->componentsOf($sku));
 
-        if ($componentes->isEmpty()) {
-            return 0;
+        return $this->disponivelDosKits(collect([$sku]), $deposito)[$sku->id];
+    }
+
+    /**
+     * Disponível (física − reservada) de vários SKUs simples em uma consulta. SKU sem estoque vale 0.
+     *
+     * @param  list<int>  $skuIds
+     * @return array<int, int> sku_id => disponível
+     */
+    public function disponivelPorSku(array $skuIds, ?Deposito $deposito = null): array
+    {
+        if ($skuIds === []) {
+            return [];
         }
 
-        $disponivel = $this->estoqueRepository->disponivelBySku(
-            array_values($componentes->map(fn (Sku $componente): int => $componente->id)->all()),
-            $deposito,
-        );
+        return $this->estoqueRepository->disponivelBySku($skuIds, $deposito ?? $this->estoqueRepository->defaultDeposito());
+    }
 
-        return max(0, $componentes->min(
-            fn (Sku $componente): int => intdiv($disponivel[$componente->id], $this->quantidadeNoKit($componente)),
-        ) ?? 0);
+    /**
+     * Quantos kits completos dá para montar com os componentes, para vários kits em uma consulta.
+     * Nunca negativo; 0 para kit sem componentes. Os kits devem vir com `componentes` carregados.
+     *
+     * @param  Collection<int, Sku>  $kits
+     * @return array<int, int> kit_id => disponível
+     */
+    public function disponivelDosKits(Collection $kits, ?Deposito $deposito = null): array
+    {
+        $componenteIds = array_values($kits
+            ->flatMap(fn (Sku $kit): array => $kit->componentes->map(fn (Sku $componente): int => $componente->id)->all())
+            ->unique()
+            ->all());
+
+        $disponivel = $this->disponivelPorSku($componenteIds, $deposito);
+
+        return $kits->mapWithKeys(fn (Sku $kit): array => [
+            $kit->id => max(0, (int) ($kit->componentes->min(
+                fn (Sku $componente): int => intdiv($disponivel[$componente->id] ?? 0, $this->quantidadeNoKit($componente)),
+            ) ?? 0)),
+        ])->all();
     }
 
     /**

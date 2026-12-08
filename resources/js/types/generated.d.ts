@@ -36,6 +36,58 @@ cidade: string | null,
 uf: App.Enums.Uf | null,
 status: App.Enums.ClienteStatus,
 };
+export type KitComponenteData = {
+sku: App.Data.SkuOpcaoData,
+quantidade: number,
+};
+export type KitComponenteFormData = {
+sku_id: number,
+quantidade: number,
+};
+export type KitData = {
+id: number,
+codigo: string,
+nome: string,
+ativo: boolean,
+composicao: string,
+custo: number,
+preco_referencia: number | null,
+disponivel: number,
+created_at: string,
+};
+export type KitDetalheData = {
+id: number,
+nome: string,
+descricao: string | null,
+codigo: string,
+gtin: string | null,
+preco_referencia: number | null,
+peso_gramas: number | null,
+altura_cm: string | null,
+largura_cm: string | null,
+comprimento_cm: string | null,
+ativo: boolean,
+componentes: App.Data.KitComponenteData[],
+};
+export type KitFiltrosData = {
+busca: string | null,
+status: App.Enums.ProdutoStatus | null,
+ordenar: App.Enums.KitOrdenacao,
+direcao: App.Enums.SortDirection,
+};
+export type KitFormData = {
+nome: string,
+descricao: string | null,
+codigo: string,
+gtin: string | null,
+preco_referencia: number | null,
+peso_gramas: number | null,
+altura_cm: string | null,
+largura_cm: string | null,
+comprimento_cm: string | null,
+ativo: boolean,
+componentes: App.Data.KitComponenteFormData[],
+};
 export type ProdutoData = {
 id: number,
 nome: string,
@@ -96,6 +148,14 @@ largura_cm: string | null,
 comprimento_cm: string | null,
 ativo: boolean,
 };
+export type SkuOpcaoData = {
+id: number,
+codigo: string,
+descricao: string,
+custo_medio: number,
+disponivel: number,
+ativo: boolean,
+};
 export type UserData = {
 id: number,
 name: string,
@@ -110,6 +170,7 @@ export type ClienteOrdenacao = 'nome' | 'cidade' | 'created_at';
 export type ClienteStatus = 'ativo' | 'inativo';
 export type CompraStatus = 'rascunho' | 'recebida' | 'cancelada';
 export type DepositoTipo = 'proprio' | 'fulfillment';
+export type KitOrdenacao = 'nome' | 'codigo' | 'created_at';
 export type MovimentacaoEstoqueTipo = 'entrada' | 'venda' | 'cancelamento' | 'devolucao' | 'ajuste';
 export type ProdutoOrdenacao = 'nome' | 'marca' | 'created_at';
 export type ProdutoStatus = 'ativo' | 'inativo';

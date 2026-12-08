@@ -18,7 +18,8 @@ interface ProdutoRepositoryInterface
 {
     /**
      * Produtos com busca (nome, marca, código ou GTIN dos SKUs), filtro de status, ordenação e paginação.
-     * Cada produto vem com `skus_count`, `estoque_total` e os SKUs (só id e código).
+     * Produtos que só têm kits ficam de fora (kits têm tela própria).
+     * Cada produto vem com `skus_count` e os SKUs simples (só id e código), e `estoque_total`.
      *
      * @return LengthAwarePaginator<int, Produto>
      */

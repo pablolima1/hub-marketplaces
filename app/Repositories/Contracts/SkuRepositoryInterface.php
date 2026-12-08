@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Repositories\Contracts;
 
+use App\Data\KitFiltrosData;
 use App\Models\Produto;
 use App\Models\Sku;
 use App\Repositories\Eloquent\SkuRepository;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Acesso a dados de SKUs. Os Services dependem desta interface, nunca da implementação.
@@ -63,4 +65,37 @@ interface SkuRepositoryInterface
      * @param  list<int>  $ids
      */
     public function deleteMany(array $ids): void;
+
+    /**
+     * Kits com busca (nome, código do kit ou de um componente), filtro de status, ordenação e paginação.
+     * Cada kit vem com `produto` e `componentes` (ordenados por id).
+     *
+     * @return LengthAwarePaginator<int, Sku>
+     */
+    public function paginateKits(KitFiltrosData $filtros, int $perPage): LengthAwarePaginator;
+
+    /**
+     * Carrega `produto` e `componentes.produto` do kit.
+     */
+    public function loadKit(Sku $kit): Sku;
+
+    /**
+     * SKUs simples (sem kits) por código, GTIN ou nome do produto, com `produto` carregado.
+     * Ativos primeiro, depois por código.
+     *
+     * @return Collection<int, Sku>
+     */
+    public function searchSimple(string $busca, int $limit): Collection;
+
+    /**
+     * Substitui os componentes do kit.
+     *
+     * @param  array<int, array{quantidade: int}>  $componentes  sku_id => ['quantidade' => n]
+     */
+    public function syncComponentes(Sku $kit, array $componentes): void;
+
+    /**
+     * Quantidade de SKUs (simples e kits) do produto.
+     */
+    public function countOf(Produto $produto): int;
 }

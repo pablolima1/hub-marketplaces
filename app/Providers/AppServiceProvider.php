@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Sku;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -31,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // {kit} nas rotas resolve só SKUs marcados como kit (SKU simples → 404).
+        Route::bind('kit', fn (string $value): Sku => Sku::query()->where('kit', true)->findOrFail($value));
     }
 
     /**

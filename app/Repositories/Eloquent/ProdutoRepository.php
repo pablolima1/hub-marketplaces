@@ -20,9 +20,13 @@ final class ProdutoRepository implements ProdutoRepositoryInterface
     public function paginate(ProdutoFiltrosData $filtros, int $perPage): LengthAwarePaginator
     {
         return Produto::query()
-            ->withCount('skus')
+            // Kits são produtos com um SKU-kit e têm tela própria: aqui ficam só os produtos com SKU simples.
+            ->where(fn (Builder $query) => $query
+                ->whereHas('skus', fn (Builder $skus) => $skus->where('kit', false))
+                ->orDoesntHave('skus'))
+            ->withCount(['skus' => fn (Builder $query) => $query->where('kit', false)])
             ->withSum('estoques as estoque_total', 'quantidade_fisica')
-            ->with(['skus' => fn (HasMany $query) => $query->select(['id', 'produto_id', 'codigo'])->orderBy('id')])
+            ->with(['skus' => fn (HasMany $query) => $query->where('kit', false)->select(['id', 'produto_id', 'codigo'])->orderBy('id')])
             ->when($filtros->busca, fn (Builder $query, string $busca) => $this->applySearch($query, $busca))
             ->when($filtros->status, fn (Builder $query, ProdutoStatus $status) => $query->where('ativo', $status->isAtivo()))
             ->orderBy($filtros->ordenar->value, $filtros->direcao->value)
