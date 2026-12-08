@@ -36,6 +36,66 @@ cidade: string | null,
 uf: App.Enums.Uf | null,
 status: App.Enums.ClienteStatus,
 };
+export type ProdutoData = {
+id: number,
+nome: string,
+marca: string | null,
+ativo: boolean,
+skus_count: number,
+estoque_total: number,
+codigos: string,
+created_at: string,
+};
+export type ProdutoDetalheData = {
+id: number,
+nome: string,
+descricao: string | null,
+marca: string | null,
+ativo: boolean,
+skus: App.Data.SkuData[],
+};
+export type ProdutoFiltrosData = {
+busca: string | null,
+status: App.Enums.ProdutoStatus | null,
+ordenar: App.Enums.ProdutoOrdenacao,
+direcao: App.Enums.SortDirection,
+};
+export type ProdutoFormData = {
+nome: string,
+descricao: string | null,
+marca: string | null,
+ativo: boolean,
+skus: App.Data.SkuFormData[],
+};
+export type SkuData = {
+id: number,
+codigo: string,
+nome_variacao: string | null,
+gtin: string | null,
+preco_referencia: number | null,
+custo_medio: number,
+estoque_minimo: number,
+estoque_total: number,
+peso_gramas: number | null,
+altura_cm: string | null,
+largura_cm: string | null,
+comprimento_cm: string | null,
+ativo: boolean,
+tem_movimentacoes: boolean,
+};
+export type SkuFormData = {
+id: number | null,
+codigo: string,
+nome_variacao: string | null,
+gtin: string | null,
+preco_referencia: number | null,
+estoque_minimo: number,
+peso_gramas: number | null,
+altura_cm: string | null,
+largura_cm: string | null,
+comprimento_cm: string | null,
+ativo: boolean,
+};
 export type UserData = {
 id: number,
 name: string,
@@ -51,6 +111,8 @@ export type ClienteStatus = 'ativo' | 'inativo';
 export type CompraStatus = 'rascunho' | 'recebida' | 'cancelada';
 export type DepositoTipo = 'proprio' | 'fulfillment';
 export type MovimentacaoEstoqueTipo = 'entrada' | 'venda' | 'cancelamento' | 'devolucao' | 'ajuste';
+export type ProdutoOrdenacao = 'nome' | 'marca' | 'created_at';
+export type ProdutoStatus = 'ativo' | 'inativo';
 export type SortDirection = 'asc' | 'desc';
 export type Uf = 'AC' | 'AL' | 'AP' | 'AM' | 'BA' | 'CE' | 'DF' | 'ES' | 'GO' | 'MA' | 'MT' | 'MS' | 'MG' | 'PA' | 'PB' | 'PR' | 'PE' | 'PI' | 'RJ' | 'RN' | 'RS' | 'RO' | 'RR' | 'SC' | 'SP' | 'SE' | 'TO';
 }

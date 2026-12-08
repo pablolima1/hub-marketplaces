@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * Produto "pai", independente de marketplace. O que se vende e tem estoque são os SKUs.
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, Sku> $skus
+ * @property-read Collection<int, Estoque> $estoques
  */
 #[Fillable(['nome', 'descricao', 'marca', 'ativo'])]
 final class Produto extends Model
@@ -53,5 +55,15 @@ final class Produto extends Model
     public function skus(): HasMany
     {
         return $this->hasMany(Sku::class);
+    }
+
+    /**
+     * Saldos de todos os SKUs do produto.
+     *
+     * @return HasManyThrough<Estoque, Sku, $this>
+     */
+    public function estoques(): HasManyThrough
+    {
+        return $this->hasManyThrough(Estoque::class, Sku::class);
     }
 }

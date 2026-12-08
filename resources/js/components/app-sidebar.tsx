@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, Users } from 'lucide-react';
+import { LayoutGrid, Package, Users } from 'lucide-react';
 import ClienteController from '@/actions/App/Http/Controllers/ClienteController';
+import ProdutoController from '@/actions/App/Http/Controllers/ProdutoController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,18 +15,32 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavGroup } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const navGroups: NavGroup[] = [
     {
-        title: 'Painel',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Visão geral',
+        items: [{ title: 'Painel', href: dashboard(), icon: LayoutGrid }],
     },
     {
-        title: 'Clientes',
-        href: ClienteController.index(),
-        icon: Users,
+        title: 'Catálogo',
+        items: [
+            {
+                title: 'Produtos',
+                href: ProdutoController.index(),
+                icon: Package,
+            },
+        ],
+    },
+    {
+        title: 'Cadastros',
+        items: [
+            {
+                title: 'Clientes',
+                href: ClienteController.index(),
+                icon: Users,
+            },
+        ],
     },
 ];
 
@@ -45,7 +60,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain groups={navGroups} />
             </SidebarContent>
 
             <SidebarFooter>

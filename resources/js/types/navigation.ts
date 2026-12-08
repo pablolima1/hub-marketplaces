@@ -12,3 +12,9 @@ export type NavItem = {
     icon?: LucideIcon | null;
     isActive?: boolean;
 };
+
+/** Grupo de itens do menu lateral, com título (ex.: "Catálogo"). */
+export type NavGroup = {
+    title: string;
+    items: NavItem[];
+};
