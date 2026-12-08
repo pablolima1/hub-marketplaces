@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip zip curl libpng-dev libjpeg-dev libfreetype6-dev libonig-dev \
         libxml2-dev libzip-dev libicu-dev default-mysql-client \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip soap \
     && rm -rf /var/lib/apt/lists/*
 
 RUN { echo "memory_limit=1G"; echo "upload_max_filesize=64M"; echo "post_max_size=64M"; } > /usr/local/etc/php/conf.d/dev.ini

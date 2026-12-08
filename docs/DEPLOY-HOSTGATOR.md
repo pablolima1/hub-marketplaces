@@ -19,7 +19,7 @@ No cPanel:
 1. **Versão do PHP**: _Select PHP Version_ (ou _MultiPHP Manager_) → **PHP 8.3 ou superior** para o domínio.
 2. **Extensões PHP** (em _Select PHP Version → Extensions_), confirme que estão ativas:
    `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `iconv`, `mbstring`, `openssl`, `pdo_mysql`,
-   `session`, `tokenizer`, `xml`, `zip`, além de `bcmath` e `intl` (recomendadas).
+   `session`, `soap` (NF-e), `tokenizer`, `xml`, `zip`, além de `bcmath` e `intl` (recomendadas).
 3. **Banco de dados**: _MySQL Databases_ → crie o banco e o usuário, e dê **todos os privilégios** ao usuário.
    O cPanel adiciona o prefixo da conta (ex.: `usuario_hubmarketplaces`).
 4. **SSL**: _SSL/TLS Status_ → AutoSSL ativo para o domínio (e para o `www`).
