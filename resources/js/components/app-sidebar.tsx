@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { Boxes, LayoutGrid, Package, Users } from 'lucide-react';
+import { Boxes, FileText, LayoutGrid, Package, Users } from 'lucide-react';
 import ClienteController from '@/actions/App/Http/Controllers/ClienteController';
 import KitController from '@/actions/App/Http/Controllers/KitController';
+import NotaEntradaController from '@/actions/App/Http/Controllers/NotaEntradaController';
 import ProdutoController from '@/actions/App/Http/Controllers/ProdutoController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -32,6 +33,16 @@ const navGroups: NavGroup[] = [
                 icon: Package,
             },
             { title: 'Kits', href: KitController.index(), icon: Boxes },
+        ],
+    },
+    {
+        title: 'Compras',
+        items: [
+            {
+                title: 'Notas de entrada',
+                href: NotaEntradaController.index(),
+                icon: FileText,
+            },
         ],
     },
     {

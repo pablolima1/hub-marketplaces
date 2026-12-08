@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\CertificadoDigitalController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -24,6 +25,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+
+    Route::get('settings/certificado', [CertificadoDigitalController::class, 'edit'])->name('certificado.edit');
+    Route::post('settings/certificado', [CertificadoDigitalController::class, 'update'])
+        ->middleware('throttle:10,1')
+        ->name('certificado.update');
+    Route::delete('settings/certificado', [CertificadoDigitalController::class, 'destroy'])->name('certificado.destroy');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

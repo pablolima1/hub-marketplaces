@@ -1,5 +1,14 @@
 declare namespace App {
 namespace Data {
+export type CertificadoDigitalData = {
+cnpj: string,
+titular: string,
+uf: App.Enums.Uf,
+valido_ate: string,
+ultima_consulta_em: string | null,
+proxima_consulta_em: string | null,
+ultima_mensagem: string | null,
+};
 export type ClienteData = {
 id: number,
 nome: string,
@@ -88,6 +97,21 @@ comprimento_cm: string | null,
 ativo: boolean,
 componentes: App.Data.KitComponenteFormData[],
 };
+export type NotaEntradaData = {
+id: number,
+chave: string,
+emitente_cnpj: string,
+emitente_nome: string,
+numero: number,
+serie: number,
+emitida_em: string,
+valor_total: number,
+situacao: App.Enums.NotaEntradaSituacao,
+};
+export type NotaEntradaFiltrosData = {
+busca: string | null,
+situacao: App.Enums.NotaEntradaSituacao | null,
+};
 export type ProdutoData = {
 id: number,
 nome: string,
@@ -172,6 +196,7 @@ export type CompraStatus = 'rascunho' | 'recebida' | 'cancelada';
 export type DepositoTipo = 'proprio' | 'fulfillment';
 export type KitOrdenacao = 'nome' | 'codigo' | 'created_at';
 export type MovimentacaoEstoqueTipo = 'entrada' | 'venda' | 'cancelamento' | 'devolucao' | 'ajuste';
+export type NotaEntradaSituacao = 'resumo' | 'disponivel' | 'importada' | 'ignorada' | 'cancelada';
 export type ProdutoOrdenacao = 'nome' | 'marca' | 'created_at';
 export type ProdutoStatus = 'ativo' | 'inativo';
 export type SortDirection = 'asc' | 'desc';
