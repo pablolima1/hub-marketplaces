@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------------------
+# Use este arquivo SOMENTE quando não for possível apontar o document root do
+# domínio/subdomínio para a pasta public/ (veja docs/DEPLOY-HOSTGATOR.md).
+# Ele encaminha todas as requisições para public/, mantendo .env, vendor,
+# storage etc. inacessíveis pela web.
+# ---------------------------------------------------------------------------
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloqueia acesso direto a arquivos ocultos (.env, .git...) na raiz.
+    RewriteRule (^|/)\. - [F,L]
+
+    # Envia tudo para public/ (onde está o index.php do Laravel).
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Sem mod_rewrite, nega tudo (evita expor o código-fonte).
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

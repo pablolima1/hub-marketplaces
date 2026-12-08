@@ -1,0 +1,41 @@
+# Ambiente de desenvolvimento local.
+#   docker compose up -d          → sobe app (http://localhost:8091) + MySQL
+#   docker compose exec app bash  → shell com php, composer, node e npm
+services:
+    app:
+        build:
+            context: docker
+        image: hub-marketplaces-dev:latest
+        container_name: hub-marketplaces-app
+        working_dir: /var/www
+        command: composer run dev
+        environment:
+            VITE_IN_DOCKER: '1'
+            VITE_PORT: '5174'
+            SERVER_HOST: 0.0.0.0
+        ports:
+            - '8091:8000'
+            - '5174:5174'
+        volumes:
+            - .:/var/www
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+    mysql:
+        image: mysql:8.0
+        container_name: hub-marketplaces-mysql
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: hubmarketplaces
+        ports:
+            - '33071:3306'
+        volumes:
+            - mysql-data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-proot']
+            interval: 5s
+            retries: 20
+
+volumes:
+    mysql-data:
