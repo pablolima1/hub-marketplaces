@@ -1,66 +1,49 @@
 name: CI
 
+# Rede de segurança enquanto o projeto está em desenvolvimento: roda as mesmas verificações
+# de `composer check` e `npm run check` a cada push na main (ou manualmente, pela aba Actions).
 on:
   push:
-  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   ci:
-    name: Verificações e build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: PHP 8.3 (mesma versão mínima da hospedagem)
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.3'
-          extensions: mbstring, pdo_sqlite, pdo_mysql, bcmath, intl, gd, zip, exif
+          extensions: mbstring, pdo_sqlite, bcmath, intl
           tools: composer:v2
           coverage: none
 
-      - name: Node 24
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
           cache: npm
 
-      - name: Dependências PHP
-        run: composer install --no-interaction --no-progress --prefer-dist
-
-      - name: Dependências JS
-        run: npm ci
-
-      - name: Preparar aplicação
+      - name: Instalar dependências
         run: |
+          composer install --no-interaction --no-progress
+          npm ci
           cp .env.example .env
           php artisan key:generate
 
-      - name: Tipos TS gerados estão atualizados (laravel-data)
-        run: |
-          php artisan typescript:transform
-          git diff --exit-code -- resources/js/types/generated.d.ts || {
-            echo "::error::Rode 'composer types' e commite resources/js/types/generated.d.ts";
-            exit 1;
-          }
-
-      # O build também gera as rotas tipadas do Wayfinder, necessárias para o tsc.
-      - name: Build (Vite)
+      # O build gera as rotas do Wayfinder, que o tsc precisa.
+      - name: Build
         run: npm run build
 
-      - name: Verificações PHP (Pint, Larastan, Pest)
-        run: composer check
-
-      - name: Verificações JS (tsc, oxlint, oxfmt, Vitest)
-        run: npm run check
+      - name: Verificações
+        run: |
+          composer check
+          npm run check

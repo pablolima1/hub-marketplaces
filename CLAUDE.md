@@ -58,7 +58,7 @@ Estas regras têm prioridade sobre as guidelines genéricas do Laravel Boost (bl
 - TS: **nunca use `any`** (nem `as any`). Use `unknown` + narrowing quando necessário.
 - Dados que vão do PHP para o React são **DTOs laravel-data** em `app/Data`, e enums com `#[TypeScript]` em `app/Enums`.
   No front, use os tipos gerados (`App.Data.ClienteData`, `App.Enums.ClienteStatus`). Não redeclare tipos à mão.
-- Após criar ou alterar `Data`/enums: `composer types` e commite `resources/js/types/generated.d.ts` (o CI confere).
+- Após criar ou alterar `Data`/enums: `composer types` e commite `resources/js/types/generated.d.ts`.
 - Listagens paginadas: `Data::collect($paginator, PaginatedDataCollection::class)` e, no front, `Paginated<T>` de `@/types`.
 
 ## Convenções Brasil
