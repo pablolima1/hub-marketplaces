@@ -77,3 +77,8 @@ it('lê os itens com o custo total já com frete, IPI e ST e sem o desconto', fu
 it('não lê itens do resumo', function () {
     NfeXml::itens(NfeXmlExemplos::resumo());
 })->throws(InvalidArgumentException::class);
+
+it('lê o CNPJ do destinatário do XML completo', function () {
+    expect(NfeXml::destinatario(NfeXmlExemplos::completa()))->toBe('12345678000195')
+        ->and(NfeXml::destinatario(NfeXmlExemplos::resumo()))->toBeNull();
+});

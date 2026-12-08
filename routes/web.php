@@ -24,6 +24,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('notas-entrada/sincronizar', [NotaEntradaController::class, 'sincronizar'])
         ->middleware('throttle:6,1')
         ->name('notas-entrada.sincronizar');
+    Route::post('notas-entrada/importar', [NotaEntradaController::class, 'importar'])
+        ->middleware('throttle:20,1')
+        ->name('notas-entrada.importar');
     Route::get('notas-entrada/{nota}/conferir', [NotaEntradaController::class, 'conferir'])->name('notas-entrada.conferir');
     Route::post('notas-entrada/{nota}/receber', [NotaEntradaController::class, 'receber'])->name('notas-entrada.receber');
     Route::patch('notas-entrada/{nota}/ignorar', [NotaEntradaController::class, 'ignorar'])->name('notas-entrada.ignorar');

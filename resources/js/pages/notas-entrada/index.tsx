@@ -4,11 +4,14 @@ import {
     EyeOff,
     FileText,
     RefreshCw,
+    Upload,
     Search,
     Undo2,
     X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import { toast } from 'sonner';
 import NotaEntradaController from '@/actions/App/Http/Controllers/NotaEntradaController';
 import { DataTable } from '@/components/data-table';
 import type { DataTableColumn } from '@/components/data-table';
@@ -64,6 +67,8 @@ export default function NotasEntradaIndex({
 }: Props) {
     const [busca, setBusca] = useState(filtros.busca ?? '');
     const [consultando, setConsultando] = useState(false);
+    const [importando, setImportando] = useState(false);
+    const arquivosRef = useRef<HTMLInputElement>(null);
     const temFiltros = Boolean(filtros.busca || filtros.situacao);
 
     const aplicarFiltros = (mudancas: Partial<Filtros>) => {
@@ -91,6 +96,28 @@ export default function NotasEntradaIndex({
             onStart: () => setConsultando(true),
             onFinish: () => setConsultando(false),
         });
+
+    const importarXml = (event: ChangeEvent<HTMLInputElement>) => {
+        const arquivos = Array.from(event.target.files ?? []);
+        event.target.value = '';
+
+        if (arquivos.length === 0) {
+            return;
+        }
+
+        router.visit(NotaEntradaController.importar(), {
+            data: { arquivos },
+            forceFormData: true,
+            preserveScroll: true,
+            onStart: () => setImportando(true),
+            onFinish: () => setImportando(false),
+            onError: (erros) =>
+                toast.error(
+                    Object.values(erros)[0] ??
+                        'Não foi possível importar os arquivos.',
+                ),
+        });
+    };
 
     const situacaoLabel = (situacao: Situacao) =>
         situacaoOptions.find((option) => option.value === situacao)?.label ??
@@ -204,18 +231,37 @@ export default function NotasEntradaIndex({
             <div className="flex flex-col gap-4 p-4 md:gap-6 md:p-6">
                 <PageHeader
                     title="Notas de entrada"
-                    description="NF-e de compra emitidas para o seu CNPJ, buscadas automaticamente na SEFAZ."
+                    description="NF-e de compra emitidas para o seu CNPJ, buscadas automaticamente na SEFAZ ou importadas do XML."
                     actions={
-                        temCertificado && (
+                        <div className="flex flex-col gap-2 sm:flex-row">
+                            <input
+                                ref={arquivosRef}
+                                type="file"
+                                accept=".xml,text/xml,application/xml"
+                                multiple
+                                hidden
+                                onChange={importarXml}
+                                data-test="arquivos-xml"
+                            />
                             <Button
                                 variant="outline"
-                                onClick={consultarSefaz}
-                                disabled={consultando}
+                                onClick={() => arquivosRef.current?.click()}
+                                disabled={importando}
                             >
-                                {consultando ? <Spinner /> : <RefreshCw />}
-                                Consultar SEFAZ
+                                {importando ? <Spinner /> : <Upload />}
+                                Importar XML
                             </Button>
-                        )
+                            {temCertificado && (
+                                <Button
+                                    variant="outline"
+                                    onClick={consultarSefaz}
+                                    disabled={consultando}
+                                >
+                                    {consultando ? <Spinner /> : <RefreshCw />}
+                                    Consultar SEFAZ
+                                </Button>
+                            )}
+                        </div>
                     }
                 />
 
@@ -309,7 +355,7 @@ export default function NotasEntradaIndex({
                             <EmptyState
                                 icon={FileText}
                                 title="Cadastre o certificado digital"
-                                description="Com o certificado A1 da empresa, o hub busca na SEFAZ as notas de compra emitidas para o seu CNPJ."
+                                description="Com o certificado A1 da empresa, o hub busca na SEFAZ as notas de compra emitidas para o seu CNPJ. Você também pode importar o XML das notas pelo botão acima."
                                 action={
                                     <Button asChild>
                                         <Link href={editCertificado()}>

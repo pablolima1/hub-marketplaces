@@ -106,6 +106,24 @@ final class NfeXml
     }
 
     /**
+     * CNPJ (ou CPF) do destinatário do XML completo da NF-e, ou null se a nota não tem destinatário identificado.
+     *
+     * @throws InvalidArgumentException quando o XML é inválido
+     */
+    public static function destinatario(string $xml): ?string
+    {
+        $dest = self::load($xml)->getElementsByTagName('dest')->item(0);
+
+        if (! $dest instanceof DOMElement) {
+            return null;
+        }
+
+        $documento = self::texto($dest, 'CNPJ', obrigatorio: false) ?: self::texto($dest, 'CPF', obrigatorio: false);
+
+        return $documento === '' ? null : $documento;
+    }
+
+    /**
      * Chave e tipo de um evento (resEvento ou procEventoNFe).
      *
      * @return array{chave: string, tipo: string}
@@ -138,6 +156,9 @@ final class NfeXml
     private static function load(string $xml): DOMDocument
     {
         $dom = new DOMDocument;
+
+        // Remove o BOM do UTF-8, comum em XML salvo por programas do Windows.
+        $xml = preg_replace('/^\xEF\xBB\xBF/', '', $xml) ?? $xml;
 
         if (trim($xml) === '' || ! @$dom->loadXML($xml, LIBXML_NONET)) {
             throw new InvalidArgumentException('XML inválido.');
